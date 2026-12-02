@@ -139,7 +139,7 @@ StyledPopup {
                             radius: height / 2
                             color: wifiEnabled
                                 ? theme.interactiveColor
-                                : theme.backgroundColor2
+                                : theme.textColor2
 
                             Rectangle {
                                 width: 20
@@ -149,7 +149,7 @@ StyledPopup {
                                 x: wifiEnabled
                                     ? parent.width - width - 3
                                     : 3
-                                color: wifiEnabled ? theme.backgroundColor : theme.textColor2
+                                color: theme.backgroundColor
 
                                 Behavior on x { NumberAnimation { duration: 150 } }
                             }
@@ -176,9 +176,11 @@ StyledPopup {
                                 text: "󰑐"
 
                                 font.pixelSize: 20
-                                color: Wifi.scanning
-                                    ? theme.textColor
-                                    : theme.interactiveColor
+                                color: refreshMouseArea.containsMouse
+                                    ? theme.backgroundColor
+                                    : (Wifi.scanning
+                                        ? theme.textColor
+                                        : theme.interactiveColor)
 
                                 RotationAnimator on rotation {
                                     from: 0; to: 360
