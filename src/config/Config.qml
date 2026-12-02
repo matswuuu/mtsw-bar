@@ -28,7 +28,8 @@ Singleton {
                 },
                 sound: {
                     titleLength: 32,
-                    artistLength: 16
+                    artistLength: 16,
+                    cleanUpTitle: true
                 },
                 light: {
                     tapo: {
@@ -38,9 +39,19 @@ Singleton {
                         python: ""
                     }
                 },
-                network: {
-                    updateInterval: 15,
-                    hosts: []
+                weather: {
+                    location: {
+                        source: "ip",
+                        latitude: null,
+                        longitude: null,
+                        name: "",
+                        plugin: "",
+                        updateInterval: 60000,
+                        apiUrl: ""
+                    },
+                    unit: "celsius",
+                    updateInterval: 600,
+                    apiUrl: ""
                 }
             }
         };

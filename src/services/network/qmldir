@@ -4,3 +4,4 @@ singleton IpInfo IpInfo.qml
 singleton Network Network.qml
 singleton NetworkType NetworkType.qml
 singleton NetworkState NetworkState.qml
+singleton Wifi Wifi.qml

@@ -71,7 +71,8 @@ PanelWindow {
         "mpris": mprisComponent,
         "cpu": cpuComponent,
         "gpu": gpuComponent,
-        "memory": memoryComponent
+        "memory": memoryComponent,
+        "weather": weatherComponent
     })
 
     // accepted (normalized) spellings -> canonical widget name
@@ -103,7 +104,9 @@ PanelWindow {
         "gpu": "gpu",
         "gpuwidget": "gpu",
         "memory": "memory",
-        "memorywidget": "memory"
+        "memorywidget": "memory",
+        "weather": "weather",
+        "weatherwidget": "weather"
     })
 
     function canonicalWidgetName(name) {
@@ -277,5 +280,10 @@ PanelWindow {
     Component {
         id: memoryComponent
         MemoryWidget {}
+    }
+
+    Component {
+        id: weatherComponent
+        WeatherWidget {}
     }
 }

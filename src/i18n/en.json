@@ -27,10 +27,24 @@
     "percent": "%1%"
   },
   "network": {
-    "ip": "IP: %1",
-    "country": "Country: %1, %2 (%3)",
-    "timezone": "Timezone: %1",
-    "isp": "ISP: %1"
+    "ip": "PUBLIC IP ADDRESS",
+    "country": "Country",
+    "timezone": "Timezone",
+    "isp": "ISP"
+  },
+  "weather": {
+    "loading": "Loading weather…",
+    "unavailable": "Weather unavailable",
+    "hourly": "Next 24 hours",
+    "forecast": "7-day forecast",
+    "now": "Now",
+    "today": "Today",
+    "day": "Day",
+    "night": "Night",
+    "feelsLike": "Feels like %1",
+    "humidity": "Humidity %1%",
+    "wind": "Wind %1 %2",
+    "precipitation": "%1%"
   },
   "chart": {
     "tooltip": "X: %1\nY: %2"

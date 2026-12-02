@@ -22,7 +22,6 @@ Singleton {
     property int networkStrength
     property int type: NetworkType.NONE
     property string connectionSymbol: getFormattedConnection()
-    property var hostStates: {}
 
     function getFormattedConnection(): string {
         switch (type) {
@@ -33,16 +32,6 @@ Singleton {
             case 2:
                 return Collection.floorValue(wifiSymbols, networkStrength)
         }
-    }
-
-    function updateHostState(host, state, latency) {
-        hostStates = Object.assign({}, hostStates, {
-            [host.host]: {
-                host: host,
-                state: state,
-                latency: latency
-            }
-        })
     }
 
     Process {
@@ -75,29 +64,6 @@ Singleton {
         }
     }
 
-    Component {
-        id: hostCheckComponent
-
-        Process {
-            property var host
-            property string pingCommand: host.pingCommand.replace("$HOST", host.host);
-
-            command: ["sh", "-c", pingCommand]
-            running: true
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const json = JSON.parse(this.text);
-                    const state = json.success === true ? NetworkState.CONNECTED : NetworkState.TIMEOUT;
-                    const latency = json.latency;
-                    updateHostState(host, state, latency);
-                }
-            }
-            onExited: {
-                destroy()
-            }
-        }
-    }
-
     Timer {
         interval: 2000
         running: true
@@ -105,20 +71,6 @@ Singleton {
         onTriggered: {
             typeProcess.running = true
             strengthProcess.running = true
-        }
-    }
-
-    Timer {
-        interval: Config.config.bar.network.updateInterval * 1000
-        running: true
-        repeat: true
-        onTriggered: {
-            const hosts = Config.config.bar.network.hosts;
-            for (const host of hosts) {
-                hostCheckComponent.createObject(null, {
-                    host: host
-                })
-            }
         }
     }
 }

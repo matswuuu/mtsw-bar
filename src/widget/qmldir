@@ -25,3 +25,4 @@ System system/System.qml
 UsageDiagram system/UsageDiagram.qml
 Tray tray/Tray.qml
 TrayItem tray/TrayItem.qml
+WeatherWidget weather/WeatherWidget.qml

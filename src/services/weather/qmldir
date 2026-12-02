@@ -1,0 +1,5 @@
+module qs.services.weather
+
+singleton Weather Weather.qml
+singleton WeatherCodes WeatherCodes.qml
+GpsSource GpsSource.qml
