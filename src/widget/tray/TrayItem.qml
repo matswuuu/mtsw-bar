@@ -22,7 +22,9 @@ MouseArea {
                 item.activate();
                 break;
             case Qt.RightButton:
-                if (item.hasMenu) menu.open();
+                if (item.hasMenu) {
+                    item.menu.open();
+                }
                 break;
         }
         event.accepted = true;
