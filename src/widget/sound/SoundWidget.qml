@@ -29,28 +29,27 @@ WrapperRectangle {
             }
         }
 
+        // Output (speaker) tooltip: volume, mute, available output devices + switching
         StyledPopup {
-            contentItem: Rectangle {
-                width: 200
-                height: 200
-
-                VolumeIndicator {
-                    visible: true
-                    playAnimation: false
-                }
+            contentItem: AudioDevicePanel {
+                isInput: false
             }
 
-            RowLayout {
-                spacing: 4
+            MaterialSymbol {
+                text: Sound.getOutputSymbol()
+                font.pixelSize: 18
+            }
+        }
 
-                MaterialSymbol {
-                    text: Sound.getOutputSymbol()
-                    font.pixelSize: 18
-                }
-                MaterialSymbol {
-                    text: Sound.getInputSymbol()
-                    font.pixelSize: 18
-                }
+        // Microphone (input) tooltip: volume, mute, available input devices + switching
+        StyledPopup {
+            contentItem: AudioDevicePanel {
+                isInput: true
+            }
+
+            MaterialSymbol {
+                text: Sound.getInputSymbol()
+                font.pixelSize: 18
             }
         }
     }

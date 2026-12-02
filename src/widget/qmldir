@@ -10,6 +10,7 @@ LanguageWidget language/LanguageWidget.qml
 LightColorWheel light/LightColorWheel.qml
 LightWidget light/LightWidget.qml
 NetworkWidget network/NetworkWidget.qml
+AudioDevicePanel sound/AudioDevicePanel.qml
 MprisWidget sound/MprisWidget.qml
 PlayerControl sound/PlayerControl.qml
 SoundWidget sound/SoundWidget.qml

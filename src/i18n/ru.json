@@ -3,7 +3,11 @@
     "brightness": "Яркость",
     "volume": "Громкость",
     "untitled": "Без названия",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "microphone": "Микрофон",
+    "output": "Вывод",
+    "devices": "Устройства",
+    "noDevices": "Устройства не найдены"
   },
   "system": {
     "cpu": "ЦП",

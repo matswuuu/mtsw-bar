@@ -3,7 +3,11 @@
     "brightness": "Brightness",
     "volume": "Volume",
     "untitled": "Untitled",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "microphone": "Microphone",
+    "output": "Output",
+    "devices": "Devices",
+    "noDevices": "No devices found"
   },
   "system": {
     "cpu": "CPU",
