@@ -16,6 +16,11 @@ Singleton {
             language: "en",
             monitors: [],
             bar: {
+                widgets: {
+                    left: ["resource"],
+                    center: ["clock"],
+                    right: ["sound", "system", "tray"]
+                },
                 tray: {
                     colorization: 1,
                     colorizationColor: "#ffffff",
@@ -64,7 +69,11 @@ Singleton {
 
         for (const key in obj) {
             if (obj.hasOwnProperty(key)) {
-                if (obj[key] !== null && typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+                if (key === "widgets" && obj[key] !== null && typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+                    // Widget lists are user-defined layouts: replace defaults wholesale
+                    // instead of merging section by section.
+                    result[key] = obj[key];
+                } else if (obj[key] !== null && typeof obj[key] === "object" && !Array.isArray(obj[key])) {
                     result[key] = mergeDefaults(result[key] || {}, obj[key]);
                 } else {
                     result[key] = resolveSecrets(obj[key]);
