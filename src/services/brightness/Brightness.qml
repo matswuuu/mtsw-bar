@@ -51,11 +51,14 @@ Singleton
     }
 
     Timer {
-        interval: 100
+        // Brightness changes do not need a 10 Hz process spawn loop.
+        interval: 1000
         running: true
         repeat: true
         onTriggered: {
-            currentBrightnessProc.running = true;
+            if (!currentBrightnessProc.running) {
+                currentBrightnessProc.running = true;
+            }
         }
     }
 }
