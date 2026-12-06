@@ -157,13 +157,13 @@ Singleton
         repeat: true
         onTriggered: {
             if (nvidia) {
-                gpuUsageProcess.running = true
-                gpuTempProcess.running = true
+                if (!gpuUsageProcess.running) gpuUsageProcess.running = true
+                if (!gpuTempProcess.running) gpuTempProcess.running = true
             }
             if (amd) {
-                amdUsageProcess.running = true
-                amdTempProcess.running = true
-                amdFreqProcess.running = true
+                if (!amdUsageProcess.running) amdUsageProcess.running = true
+                if (!amdTempProcess.running) amdTempProcess.running = true
+                if (!amdFreqProcess.running) amdFreqProcess.running = true
 
                 fileAmdMaxFreq.reload()
                 const lines = fileAmdMaxFreq.text().split("\n")
