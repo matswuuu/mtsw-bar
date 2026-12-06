@@ -9,11 +9,9 @@ Item {
 
     Image {
         id: image
-        anchors.centerIn: parent
+        anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         source: root.source
-        width: root.width
-        height: root.width
         visible: false
     }
 
@@ -24,18 +22,11 @@ Item {
         maskSource: mask
     }
 
-    Item {
+    Rectangle {
         id: mask
-        width: image.width
-        height: image.height
-        layer.enabled: true
+        anchors.fill: parent
+        radius: root.radius
         visible: false
-
-        Rectangle {
-            width: image.width
-            height: image.height
-            radius: root.radius
-            color: "black"
-        }
+        layer.enabled: true
     }
 }
