@@ -15,6 +15,7 @@ QtObject {
     property int itemSize: 16
 
     property int borderRadius: 15
+    property int borderWidth: 2
     property int margin: 7
 
     // Font
