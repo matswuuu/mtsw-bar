@@ -10,8 +10,12 @@ import qs.utils
 import qs.services.network
 
 StyledPopup {
+    id: root
+
     readonly property var theme: Themes.active
     property bool ipHidden: true
+
+    signal copyIpRequested()
 
     contentItem: WrapperRectangle {
         color: theme.backgroundColor2
@@ -56,7 +60,7 @@ StyledPopup {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    ipHidden = !ipHidden
+                                    root.ipHidden = !ipHidden
                                 }
                             }
                         }
@@ -110,6 +114,8 @@ StyledPopup {
             }
 
             Item {
+                id: wifiSection
+
                 readonly property var theme: Themes.active
                 readonly property bool wifiEnabled: Network.type === NetworkType.WIFI
 
@@ -137,7 +143,7 @@ StyledPopup {
                             Layout.preferredWidth: 48
                             Layout.preferredHeight: 26
                             radius: height / 2
-                            color: wifiEnabled
+                            color: wifiSection.wifiEnabled
                                 ? theme.interactiveColor
                                 : theme.textColor2
 
@@ -146,7 +152,7 @@ StyledPopup {
                                 height: 20
                                 radius: 10
                                 y: 3
-                                x: wifiEnabled
+                                x: wifiSection.wifiEnabled
                                     ? parent.width - width - 3
                                     : 3
                                 color: theme.backgroundColor
