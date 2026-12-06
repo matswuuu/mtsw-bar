@@ -48,16 +48,15 @@ WrapperMouseArea {
         window.visible = false
     }
 
-    // Prevent from accidental movements
+    // Prevent accidental movements without a 100 Hz hover polling loop.
     Timer {
-        interval: 10
-        running: triggerHovered
-        repeat: true
+        id: hoverTimer
+        interval: hoverCountTrigger
+        running: triggerHovered && triggerHoverCount < hoverCountTrigger
+        repeat: false
         onTriggered: {
-            triggerHoverCount += interval;
-            if (triggerHoverCount === hoverCountTrigger) {
-                show();
-            }
+            triggerHoverCount = hoverCountTrigger;
+            show();
         }
     }
 
