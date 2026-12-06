@@ -14,4 +14,8 @@ Button {
         id: materialSymbol
         text: symbol
     }
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
 }
