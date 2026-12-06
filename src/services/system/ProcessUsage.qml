@@ -41,7 +41,7 @@ Singleton
         running: true
         repeat: true
         onTriggered: {
-            cpuUsageProcess.running = true;
+            if (!cpuUsageProcess.running) cpuUsageProcess.running = true;
         }
     }
 }

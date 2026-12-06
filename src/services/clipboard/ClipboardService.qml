@@ -25,7 +25,8 @@ Singleton {
     }
 
     Timer {
-        interval: 2000
+        // Poll only as a fallback; cliphist is already fed by wl-paste --watch.
+        interval: 5000
         running: true
         repeat: true
         onTriggered: {

@@ -69,8 +69,9 @@ Singleton {
         running: true
         repeat: true
         onTriggered: {
-            typeProcess.running = true
-            strengthProcess.running = true
+            // Do not pile up nmcli processes if the system is slow.
+            if (!typeProcess.running) typeProcess.running = true
+            if (!strengthProcess.running) strengthProcess.running = true
         }
     }
 }

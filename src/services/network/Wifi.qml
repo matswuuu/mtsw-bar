@@ -49,6 +49,8 @@ Singleton {
     }
 
     function rescan() {
+        if (root.scanning) return
+        root.scanning = true
         root.connections = []
         root.active = null
         savedProcess.running = true

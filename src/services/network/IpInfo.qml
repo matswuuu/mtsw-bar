@@ -38,7 +38,7 @@ Singleton {
         running: true
         repeat: true
         onTriggered: {
-            fetchProcess.running = true
+            if (!fetchProcess.running) fetchProcess.running = true
         }
     }
 }
