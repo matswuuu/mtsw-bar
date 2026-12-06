@@ -9,12 +9,29 @@ import qs.element
 import qs.utils
 
 StyledPopup {
-    // readonly property var theme: Themes.active
+    id: root
+
     property string title
     property string usageText
     property string tempText
     property string tempColor
     property var diagrams: []
+
+    property int chartWidth: 400
+    property int chartHeight: 250
+
+    // Append-only series with stable x: existing points are never shifted
+    // or rewritten; only new samples are appended at the end.
+    function getUsagePoints(stepX: int, maxX: int, history) {
+        const points = []
+        const src = history ? history : []
+        for (let i = 0; i < src.length; i++) {
+            const v = Number(src[i])
+            points.push({x: i, y: isFinite(v) ? v : -1})
+        }
+
+        return points
+    }
 
     contentItem: WrapperRectangle {
         color: theme.backgroundColor2
@@ -24,10 +41,23 @@ StyledPopup {
         ColumnLayout {
             Repeater {
                 id: chartRepeater
-                model: diagrams.length
+
+                // integer model: delegates persist across data updates so the
+                // chart can animate smoothly instead of being recreated
+                model: root.diagrams.length
+
                 delegate: UsageDiagram {
-                    width: 400
-                    height: 250
+                    id: diagramItem
+                    required property int index
+
+                    // Avoid per-frame JS + Canvas redraws for hidden popups.
+                    animate: false
+
+                    readonly property var diagramData:
+                        root.diagrams[index] ? root.diagrams[index] : ({})
+
+                    width: root.chartWidth
+                    height: root.chartHeight
 
                     paddingLeft: 60
                     paddingRight: 20
@@ -40,23 +70,23 @@ StyledPopup {
                     lineColor: "#4aa3ff"
                     valueColor: "red"
                     axisColor: "white"
-                }
-            }
-        }
-    }
 
-    onDiagramsChanged: {
-        // Softly update points to avoid blinking
-        for (let i = 0; i < diagrams.length; i++) {
-            let item = chartRepeater.itemAt(i)
-            if (item) {
-                const diagram = diagrams[i]
-                item.points = getUsagePoints(diagram.stepX, diagram.maxX, diagram.history)
-                item.minY = diagram.minY ? diagram.minY : 0
-                item.maxX = diagram.maxX
-                item.maxY = diagram.maxY
-                item.title = diagram.title
-                if (diagram.yFormatter) item.yFormatter = diagram.yFormatter
+                    points: root.getUsagePoints(
+                        diagramData.stepX ? diagramData.stepX : 1,
+                        diagramData.maxX ? diagramData.maxX : 0,
+                        diagramData.history
+                    )
+
+                    minX: diagramData.minX ? diagramData.minX : 0
+                    minY: diagramData.minY ? diagramData.minY : 0
+                    maxX: diagramData.maxX ? diagramData.maxX : 0
+                    maxY: diagramData.maxY ? diagramData.maxY : 0
+
+                    title: diagramData.title ? diagramData.title : ""
+
+                    xFormatter: diagramData.xFormatter ? diagramData.xFormatter : ((x) => x)
+                    yFormatter: diagramData.yFormatter ? diagramData.yFormatter : ((y) => y)
+                }
             }
         }
     }
@@ -65,14 +95,14 @@ StyledPopup {
         spacing: 4
 
         StyledText {
-            text: title
+            text: root.title
         }
         StyledText {
-            text: usageText
+            text: root.usageText
         }
         StyledText {
-            text: tempText
-            color: tempColor
+            text: root.tempText
+            color: root.tempColor
         }
     }
 }

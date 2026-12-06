@@ -19,27 +19,13 @@ WrapperRectangle {
 
     function getUsagePoints(stepX: int, maxX: int, history) {
         const points = []
-        for (let i = 0; i <= maxX; i++) {
-            const x = i
-            const y = i >= history.length ? -1 : history[i]
-            points.push({x: x, y: y})
+        const src = history ? history : []
+        for (let i = 0; i < src.length; i++) {
+            const v = Number(src[i])
+            points.push({x: i, y: isFinite(v) ? v : -1})
         }
 
         return points
-    }
-
-    function updateDiagrams(diagrams) {
-        for (let i = 0; i < diagrams.length; i++) {
-            let item = chartRepeater.itemAt(i)
-            if (item) {
-                const diagram = diagrams[i]
-                item.points = getUsagePoints(diagram.stepX, diagram.maxX, diagram.history)
-                item.minY = diagram.minY ? diagram.minY : 0
-                item.maxX = diagram.maxX
-                item.maxY = diagram.maxY
-                item.title = diagram.title
-            }
-        }
     }
 
     RowLayout {
