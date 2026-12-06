@@ -28,7 +28,10 @@ Singleton
         running: true
         stdout: SplitParser {
             onRead: data => {
-                maxBrightness = parseInt(data)
+                const parsedMax = parseInt(data, 10);
+                if (Number.isFinite(parsedMax)) {
+                    maxBrightness = parsedMax
+                }
             }
         }
     }
@@ -37,7 +40,8 @@ Singleton
         command: ["brightnessctl", "g"]
         stdout: SplitParser {
             onRead: data => {
-                const currentBrightness = parseInt(data);
+                const currentBrightness = parseInt(data, 10);
+                if (!Number.isFinite(currentBrightness)) return;
                 if (currentBrightness !== root.currentBrightness) {
                     root.currentBrightness = currentBrightness
                     brightnessChanged(currentBrightness, maxBrightness);

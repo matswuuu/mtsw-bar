@@ -16,7 +16,9 @@ Osd.DisplayIndicator {
         target: Brightness
 
         function onBrightnessChanged(currentBrightness, maxBrightness) {
-            brightnessIndicator.value = Math.floor(currentBrightness / maxBrightness * 100);
+            brightnessIndicator.value = maxBrightness > 0
+                ? Math.floor(currentBrightness / maxBrightness * 100)
+                : 0;
             brightnessIndicator.icon = Brightness.getSymbol();
             brightnessIndicator.show();
         }
