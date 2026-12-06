@@ -35,9 +35,13 @@ Singleton
     []
 
     function pushToHistory(array, value) {
-        if (array.length >= maxHistory)
-            array.shift()
         array.push(value)
+
+        // Keep bounded history; otherwise every 1 Hz update does more
+        // JavaScript/Canvas work than the previous second.
+        while (maxHistory > 0 && array.length > maxHistory) {
+            array.shift()
+        }
     }
 
     // --- NVIDIA ---
