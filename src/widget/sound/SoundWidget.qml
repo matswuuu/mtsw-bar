@@ -19,14 +19,8 @@ WrapperRectangle {
     RowLayout {
         spacing: 8
 
-        StyledPopup {
-            visible: MprisUtil.shortTitle !== "?" || MprisUtil.shortArtist !== "?"
-            contentItem: PlayerControl {
+        MprisWidget {
 
-            }
-
-            MprisWidget {
-            }
         }
 
         // Output (speaker) tooltip: volume, mute, available output devices + switching

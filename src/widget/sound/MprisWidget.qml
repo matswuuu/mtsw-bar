@@ -12,115 +12,199 @@ import qs.services.sound
 
 StyledPopup {
     id: root
+    visible: MprisUtil.shortTitle !== "?" || MprisUtil.shortArtist !== "?"
 
     readonly property var theme: Themes.active
 
+    // Marquee title line
+    readonly property string trackText: fullName(MprisUtil.title, MprisUtil.artist)
+    readonly property string nowPlayingText: fullName(MprisUtil.shortTitle, MprisUtil.shortArtist)
+    readonly property int marqueePixelSize: 15
+    readonly property var marqueeWrapMode: Text.NoWrap
+
+    // Time labels
+    readonly property string playedTimeText: Formatter.formatTime(MprisUtil.getPlayedSeconds())
+    readonly property string totalTimeText: Formatter.formatTime(MprisUtil.getTotalSeconds())
+    readonly property int timePixelSize: 12
+    readonly property color timeColor: theme.textColor
     readonly property MprisPlayer player: MprisUtil.activePlayer
     readonly property bool hasPlayer: player !== null
-
-    // Current picture
     readonly property string artUrl: MprisUtil.image ?? ""
-
-    // What's playing
-    readonly property string title: MprisUtil.title
-    readonly property string artist: MprisUtil.artist
-
-    // Time / progress
-    property int progressTick: 0
     readonly property bool playing: hasPlayer && player.playbackState === MprisPlaybackState.Playing
-    readonly property real totalSeconds: { progressTick; return MprisUtil.getTotalSeconds(); }
-    readonly property real playedSeconds: { progressTick; return MprisUtil.getPlayedSeconds(); }
-    readonly property real progress: totalSeconds > 0
-        ? Math.min(1, Math.max(0, playedSeconds / totalSeconds))
-        : 0
 
-    // --- Tooltip content ---
-    contentItem: Rectangle {
-        implicitWidth: 320
-        implicitHeight: 100
-        color: root.theme.backgroundColor
-        radius: root.theme.borderRadius
+    function fullName(title, artist): string {
+        if (!title) return artist
+        if (!artist) return title
+        return `${title} • ${artist}`
+    }
 
-        RowLayout {
+    contentItem: Item {
+        implicitWidth: 340
+        implicitHeight: 140
+
+        Loader {
             anchors.fill: parent
-            anchors.margins: root.theme.margin
-            spacing: 8
+            sourceComponent: root.artUrl !== ""
+                ? imageBackground
+                : rectangleBackground
+        }
 
-            // Current picture
+        Component {
+            id: imageBackground
+
             Item {
-                implicitWidth: 64
-                implicitHeight: 64
-                Layout.alignment: Qt.AlignVCenter
-
                 StyledImage {
                     anchors.fill: parent
-                    visible: root.artUrl !== ""
                     source: root.artUrl
-                    radius: root.theme.borderRadius
+                    radius: theme.borderRadius
                 }
 
                 Rectangle {
                     anchors.fill: parent
-                    visible: root.artUrl === ""
-                    radius: root.theme.borderRadius
-                    color: root.theme.backgroundColor2
+                    radius: theme.borderRadius - 2.5
 
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "music_note"
-                        font.pixelSize: 24
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0.0; color: "#99000000"
+                        }
+                        GradientStop {
+                            position: 0.5; color: "#BB000000"
+                        }
+                        GradientStop {
+                            position: 1.0; color: "#DD000000"
+                        }
                     }
                 }
             }
+        }
 
-            // What's playing + time + progress
-            ColumnLayout {
+        Component {
+            id: rectangleBackground
+
+            Rectangle {
+                anchors.margins: theme.margin
+                color: theme.backgroundColor2
+                radius: theme.borderRadius
+            }
+        }
+
+        ColumnLayout {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: theme.margin
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 8
+            implicitWidth: 340
+            implicitHeight: 100
+
+            Item {
+                id: textViewport
+
                 Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 2
+                Layout.preferredHeight: 22
 
-                StyledText {
-                    Layout.fillWidth: true
-                    text: root.title || I18n.t("ui.untitled")
-                    elide: Text.ElideRight
-                    wrapMode: Text.NoWrap
+                clip: true
+
+                // Width of one copy plus the gap; scrolling this far loops seamlessly.
+                readonly property real scrollDistance: firstText.implicitWidth + marquee.spacing
+                readonly property bool marqueeActive: firstText.implicitWidth > textViewport.width
+
+                function restartMarquee() {
+                    if (typeof marqueeAnim === "undefined" || !marqueeAnim) return;
+                    if (typeof marquee === "undefined" || !marquee) return;
+
+                    marqueeAnim.stop();
+                    marquee.x = 0;
+
+                    if (textViewport.marqueeActive)
+                        marqueeAnim.start();
                 }
 
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: root.artist !== ""
-                    text: root.artist
-                    elide: Text.ElideRight
-                    wrapMode: Text.NoWrap
-                    font.pixelSize: 11
-                    opacity: 0.7
+                onWidthChanged: restartMarquee()
+                Component.onCompleted: restartMarquee()
+
+                Connections {
+                    target: root
+                    function onTrackTextChanged() { textViewport.restartMarquee(); }
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 6
+                Row {
+                    id: marquee
+
+                    height: parent.height
+                    spacing: 40
 
                     StyledText {
-                        text: Formatter.formatTime(root.playedSeconds)
-                        font.pixelSize: 11
-                    }
+                        id: firstText
 
-                    StyledProgressBar {
-                        Layout.fillWidth: true
-                        value: root.progress
+                        text: root.trackText
+                        font.pixelSize: root.marqueePixelSize
+                        height: parent.height
+                        wrapMode: root.marqueeWrapMode
+
+                        onImplicitWidthChanged: textViewport.restartMarquee()
                     }
 
                     StyledText {
-                        text: Formatter.formatTime(root.totalSeconds)
-                        font.pixelSize: 11
+                        text: root.trackText
+                        font.pixelSize: root.marqueePixelSize
+                        height: parent.height
+                        wrapMode: root.marqueeWrapMode
+
+                        // Duplicate copy only needed to make the scroll loop seamless.
+                        visible: textViewport.marqueeActive
                     }
+                }
+
+                NumberAnimation {
+                    id: marqueeAnim
+
+                    target: marquee
+                    property: "x"
+                    from: 0
+                    to: -textViewport.scrollDistance
+                    duration: 8000
+                    loops: Animation.Infinite
+                    easing.type: Easing.Linear
                 }
             }
 
-            // Controls
+            StyledProgressBar {
+                id: progressBar
+                value: MprisUtil.getPlayedSeconds() / MprisUtil.getTotalSeconds()
+                Layout.fillWidth: true
+                Layout.maximumWidth: parent.width
+            }
+
             RowLayout {
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 2
+                Layout.maximumHeight: 1
+                Layout.alignment: Qt.AlignTop
+
+                Text {
+                    text: root.playedTimeText
+                    color: root.timeColor
+                    font.pixelSize: root.timePixelSize
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                Text {
+                    text: root.totalTimeText
+                    color: root.timeColor
+                    font.pixelSize: root.timePixelSize
+                }
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignTop
+                spacing: 12
+
+                Item {
+                    Layout.fillWidth: true
+                }
 
                 SymbolButton {
                     symbol: "skip_previous"
@@ -143,23 +227,15 @@ StyledPopup {
                     enabled: root.hasPlayer
                     onClicked: if (root.player) root.player.next()
                 }
+
+                Item {
+                    Layout.fillWidth: true
+                }
             }
         }
     }
 
-    // --- Widget itself shows only this ---
     StyledText {
-        text: `${MprisUtil.shortTitle} - ${MprisUtil.shortArtist}`
-    }
-
-    // --- Update time + progress while playing ---
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.playing
-        onTriggered: {
-            if (root.player) root.player.positionChanged(); // re-read position
-            root.progressTick++;
-        }
+        text: root.nowPlayingText
     }
 }

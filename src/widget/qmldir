@@ -12,7 +12,6 @@ LightWidget light/LightWidget.qml
 NetworkWidget network/NetworkWidget.qml
 AudioDevicePanel sound/AudioDevicePanel.qml
 MprisWidget sound/MprisWidget.qml
-PlayerControl sound/PlayerControl.qml
 SoundWidget sound/SoundWidget.qml
 VolumeIndicator sound/VolumeIndicator.qml
 CpuWidget system/CpuWidget.qml

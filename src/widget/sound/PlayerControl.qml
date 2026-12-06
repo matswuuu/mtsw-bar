@@ -17,25 +17,9 @@ WrapperRectangle {
 
     id: player
     child: l
-    // color: theme.opacity(theme.backgroundColor2, 0.1)
-    color: "transparent"
+    color: theme.backgroundColor2
     radius: theme.borderRadius
     margin: theme.margin + 4
-
-    //   layer.enabled: true
-    // layer.smooth: true
-
-    // MultiEffect {
-    //     anchors.fill: player
-    //     source: player
-    //     blurEnabled: true
-    //     blur: 0.2       // 0.0–1.0 range (approximate)
-    //     blurMax: 64.0   // blur radius in pixels
-    //     // brightness: 1.0
-    //     // contrast: 1.0
-    //     // saturation: 1.0
-    // }
-
 
     RowLayout {
         id: l
