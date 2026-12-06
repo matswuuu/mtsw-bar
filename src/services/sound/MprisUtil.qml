@@ -8,7 +8,9 @@ import qs.config
 
 Singleton {
     readonly property list<var> players: Mpris.players.values
-    readonly property MprisPlayer activePlayer: players.length >= 1 ? players[0] : null
+    // Prefer a player that actually has art; fall back to players[0].
+    readonly property MprisPlayer activePlayer:
+        players.find(p => p.trackArtUrl) ?? (players.length >= 1 ? players[0] : null)
     readonly property string title: {
         const raw = activePlayer ? (activePlayer.trackTitle ?? "") : "";
         return cleanUpTitle ? cleanTitle(raw) : raw;
